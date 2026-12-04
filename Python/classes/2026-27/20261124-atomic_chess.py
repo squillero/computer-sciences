@@ -12,10 +12,13 @@ LOOKUP_COLUMN = {"a": 0, "b": 3, "c": 6, "d": 9, "e": 12, "f": 15, "g": 18, "h":
 
 def read_board_and_moves(filename):
     board = list()
-    with open(filename) as file:
-        for _ in range(BOARD_SIZE):
-            board.append(file.readline().rstrip())
-        moves = file.read().split()
+    try:
+        with open(filename) as file:
+            for _ in range(BOARD_SIZE):
+                board.append(file.readline().rstrip())
+            moves = file.read().split()
+    except OSError:
+        exit("Yeuch!")
     return board, moves
 
 
@@ -45,17 +48,62 @@ def move_piece(board, move):
     taken = get_piece(board, to_)
     set_piece(board, to_, piece)
     if taken != "  ":
-        pass
+        for s in get_neighbors(to_):
+            # all valid alternatives...
+            # if get_piece(board, s) != "p+" and get_piece(board, s) != "p-":
+            # if get_piece(board, s)[0] != "p":
+            if get_piece(board, s) not in {"p+", "p-"}:
+                set_piece(board, s, "  ")
+
+
+def is_on_the_board(board, piece):
+    for row in board:
+        if piece in row:
+            return True
+    return False
+
+
+def get_neighbors(square):
+    """Returns all neighbors square"""
+    neighbors = set()
+    col = square[0]
+    row = int(square[1])
+
+    for c in range(ord(col) - 1, ord(col) + 1 + 1):
+        for r in range(row - 1, row + 1 + 1):
+            if ord("a") <= c <= ord("h") and 1 <= r <= 8:
+                neighbors.add(f"{chr(c)}{r}")
+    # neighbors.remove(square)
+    return neighbors
 
 
 def main():
     board, moves = read_board_and_moves(FILENAME)
 
     pprint(board)
-    for m in moves:
+    # It works, but it is weird
+    # for m in moves:
+    #     move_piece(board, m)
+    #     print()
+    #     pprint(board)
+    #     if not is_on_the_board(board, "K+") or not is_on_the_board(board, "K-"):
+    #         print("Game over")
+    #         break
+    # else:
+    #     print("Game ends with no winner")
+    completed = False
+    while not completed:
+        m = moves.pop(0)
         move_piece(board, m)
         print()
         pprint(board)
+        completed = (
+            not moves or not is_on_the_board(board, "K+") or not is_on_the_board(board, "K-")
+        )
+    if not is_on_the_board(board, "K+") or not is_on_the_board(board, "K-"):
+        print("King exploded!")
+    else:
+        print("Game ends with no winner")
 
 
 if __name__ == "__main__":

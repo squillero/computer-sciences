@@ -1,0 +1,4 @@
+yesterday 20:30 "Good Morning Savai'i Island!"
+today 08:30 "Good Morning Ljubljana!"
+tomorrow 09:00 "Good Night Hobart!"
+tomorrow 11:45 "Good Night Waitangi!"
